@@ -4,6 +4,19 @@ Release notes for the [free-games-claimer jo2745 fork](README.md). Most recent a
 
 ---
 
+## What's new in 2.12.37.1
+
+Fork-local, synced with `feldorn/main` (`v2.12.37`).
+
+- **Auto-sync `package.json` version & disabled-issues fix** —
+  `.github/workflows/sync-upstream.yml` now auto-resolves `package.json`
+  when the only merge conflict is the `"version"` line (taking
+  upstream's version on mainline syncs), and checks `hasIssuesEnabled`
+  before calling `gh issue` so forks with GitHub Issues disabled don't
+  crash with a 7s error instead of reporting the conflicting files.
+
+---
+
 ## What's new in 2.12.35.1
 
 Fork-local, synced with `feldorn/main` (`v2.12.35`). Version follows
