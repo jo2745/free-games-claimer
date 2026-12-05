@@ -167,6 +167,20 @@ captcha grace, session-aware panel, etc. — see the mainline sections below).
 
 ---
 
+## What's new in 2.12.39
+
+**Joybuy: check-in works with the redesigned JoyPoints page (#192, #193).** Joybuy replaced its daily check-in card: the new one shows the days D1 to D7 with a **Pointer** button and no longer puts the check-in state in the page source, so every run stopped with "check-in state could not be determined". The script now finds the new button. Because the new page doesn't say whether you've already checked in, two other signals are used: the button staying disabled (or saying "Pointé" / "demain") counts as already done, and after clicking, a higher points balance or a changed button confirms the check-in. If neither shows up, the run still fails with a screenshot, and it now also logs which check-in API calls the page made, so the next report shows what to fix. The panel's Joybuy session check knows the new layout too. The old layout still works as before. Thanks @aslan91 and @h1nnak for the reports and the screenshot.
+
+---
+
+## What's new in 2.12.38
+
+**Joybuy: a failed check-in now records what the page showed (#192, #193).** Since late November some Joybuy runs stop with "check-in state could not be determined", even though the account is logged in. The check-in detection was built against joybuy.fr and doesn't recognise the page these accounts get. When it happens now, the run saves a screenshot to `screenshots/joybuy/`, attaches it to the failure notification, and logs the page's check-in state, the visible button labels and the check-in element names. That information goes into the panel's error report, so the next report shows what changed and the detection can be fixed. Nothing changes for runs that already work.
+
+**Diagnostics: a failed notification no longer asks you to report a bug (#194, #195, #196).** When apprise couldn't deliver a notification (wrong URL, expired token, your own apprise-api server returning an error), the panel showed the "report this on GitHub" banner, though the cause is almost always the notification setup, not the claimer. These errors are still listed in the Alerts tab, now with a *notify* tag that explains this, and every failed delivery is still in the notifications log. They no longer trigger the banner. Also, error reports now hide the notification URL of a failed apprise call whatever its scheme. Before, only a fixed list of services was hidden, so `apprise://` (apprise-api) and plain webhook URLs could appear in a report.
+
+---
+
 ## What's new in 2.12.37
 
 **Scheduler: the interval is no longer ignored when Microsoft Rewards runs with the main chain (#189).** With Microsoft Rewards → *Run with main chain* turned on, the scheduler switched to the old combined mode: one daily run 30 minutes before the MS window (07:30 with the default 08:00 window). Your interval from Settings → Scheduler was ignored, so "every 23 hours" still ran at 07:30 every day. Now, when you've set an interval or a start time, the claim chain follows it and Microsoft Rewards runs right after the claimers, without waiting for its window (which is what the setting's description always said). With no interval and no start time, the combined 07:30-style run is unchanged. Turning *Run with main chain* on or off in Settings now takes effect immediately instead of after a restart, and the Schedule tab shows "MS Rewards runs inline" instead of the misleading "Set START_TIME or LOOP" hint.
