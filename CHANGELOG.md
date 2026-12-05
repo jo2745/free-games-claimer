@@ -4,6 +4,22 @@ Release notes for the [free-games-claimer jo2745 fork](README.md). Most recent a
 
 ---
 
+## What's new in 2.12.39.1
+
+Fork-local, synced with `feldorn/main` (`v2.12.38` & `v2.12.39`: JoyBuy
+redesigned check-in fix, failed apprise delivery diagnostics suppression).
+
+- **Separate fork-local imports** — moved fork-only imports in
+  `src/panel/panel.js` (`urlLocale`, `regionLocale`, `getCustomSites`,
+  `getCustomLoginSites`) and `src/sites.js` (`dataDir`) onto dedicated
+  lines so upstream import additions no longer collide with them.
+- **Auto-resolve single-line named-import conflicts** —
+  `.github/workflows/sync-upstream.yml` now automatically unions and
+  deduplicates matching single-line named `import { ... } from '...'`
+  conflicts in `.js` files and syntax-checks the result before committing.
+
+---
+
 ## What's new in 2.12.37.1
 
 Fork-local, synced with `feldorn/main` (`v2.12.37`).

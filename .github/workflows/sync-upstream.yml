@@ -82,6 +82,47 @@ jobs:
             fi
           fi
 
+          # Auto-resolve .js files if EVERY conflict hunk is a single-line named
+          # import from the exact same module (union + dedupe specifiers).
+          for f in $(git diff --name-only --diff-filter=U -- '*.js'); do
+            if [ -f "$f" ] && node -e '
+              const fs = require("fs");
+              const file = process.argv[1];
+              const src = fs.readFileSync(file, "utf8");
+              const re = /<<<<<<< [^\r\n]*\r?\n([\s\S]*?)=======\r?\n([\s\S]*?)>>>>>>> [^\r\n]*\r?\n/g;
+              const impRe = /^import\s*\{([^}]+)\}\s*from\s*(["\x27])([^"\x27]+)\2\s*;?\s*$/;
+              let ok = true, count = 0;
+              const out = src.replace(re, (m, a, b) => {
+                count++;
+                const ma = impRe.exec(a.trim());
+                const mb = impRe.exec(b.trim());
+                if (!ma || !mb || ma[3] !== mb[3]) {
+                  ok = false;
+                  return m;
+                }
+                const splitSpecs = s => s.split(",").map(x => x.trim()).filter(Boolean);
+                const merged = splitSpecs(mb[1]);
+                const seen = new Set(merged);
+                for (const spec of splitSpecs(ma[1])) {
+                  if (!seen.has(spec)) {
+                    seen.add(spec);
+                    merged.push(spec);
+                  }
+                }
+                const quote = mb[2];
+                return `import { ${merged.join(", ")} } from ${quote}${mb[3]}${quote};\n`;
+              });
+              if (!ok || count === 0) process.exit(1);
+              fs.writeFileSync(file, out);
+            ' "$f"; then
+              if node --check "$f"; then
+                git add "$f"
+              else
+                git checkout -m -- "$f"
+              fi
+            fi
+          done
+
           CONFLICTS=$(git diff --name-only --diff-filter=U)
           if [ -n "$CONFLICTS" ] || [ "$MERGE_RC" -ne 0 -a -n "$CONFLICTS" ]; then
             echo "Merge conflicts remain:"

@@ -54,8 +54,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { devices } from 'patchright';
 import { cfg } from './config.js';
-import { ROOT_DIR, RUNNER_NAME_RE, platformFile, dataDir } from './paths.js';
+import { ROOT_DIR, RUNNER_NAME_RE, platformFile } from './paths.js';
 import { checkEpicAccountSession, resumeEpicAccountSwitcher } from './epic-session.js';
+// Fork-local import (kept separate so upstream import additions don't conflict)
+import { dataDir } from './paths.js';
 
 // Resolves a runner through the '#platforms/*' alias in package.json, so the
 // directory is declared once and serves both `import` and the spawned
